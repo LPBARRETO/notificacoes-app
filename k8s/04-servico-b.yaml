@@ -1,0 +1,62 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: servico-b
+  namespace: notificacoes
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: servico-b
+  template:
+    metadata:
+      labels:
+        app: servico-b
+    spec:
+      containers:
+        - name: servico-b
+          image: notificacoes-app-servico-b:latest
+          imagePullPolicy: Never
+          env:
+            - name: RABBITMQ_QUEUE
+              valueFrom:
+                configMapKeyRef:
+                  name: notificacoes-config
+                  key: RABBITMQ_QUEUE
+            - name: TEMPO_PROCESSAMENTO_MS
+              valueFrom:
+                configMapKeyRef:
+                  name: notificacoes-config
+                  key: TEMPO_PROCESSAMENTO_MS
+            - name: TAXA_FALHA_SIMULADA
+              valueFrom:
+                configMapKeyRef:
+                  name: notificacoes-config
+                  key: TAXA_FALHA_SIMULADA
+            - name: RABBITMQ_USER
+              valueFrom:
+                secretKeyRef:
+                  name: notificacoes-secret
+                  key: RABBITMQ_USER
+            - name: RABBITMQ_PASS
+              valueFrom:
+                secretKeyRef:
+                  name: notificacoes-secret
+                  key: RABBITMQ_PASS
+            - name: RABBITMQ_HOST
+              valueFrom:
+                configMapKeyRef:
+                  name: notificacoes-config
+                  key: RABBITMQ_HOST
+            - name: RABBITMQ_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: notificacoes-config
+                  key: RABBITMQ_PORT
+            - name: RABBITMQ_VHOST
+              valueFrom:
+                configMapKeyRef:
+                  name: notificacoes-config
+                  key: RABBITMQ_VHOST
+            - name: RABBITMQ_URL
+              value: "amqp://$(RABBITMQ_USER):$(RABBITMQ_PASS)@$(RABBITMQ_HOST):$(RABBITMQ_PORT)/$(RABBITMQ_VHOST)"
